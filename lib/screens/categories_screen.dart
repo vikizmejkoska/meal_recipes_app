@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../models/meal_category.dart';
+import '../models/meal_detail.dart';
 import '../services/api_service.dart';
 import '../widgets/category_card.dart';
 import 'meals_by_category_screen.dart';
 import 'meal_detail_screen.dart';
-import '../models/meal_detail.dart';
+import 'favorites_screen.dart';
 
 class CategoriesScreen extends StatefulWidget {
   const CategoriesScreen({super.key});
@@ -80,30 +81,69 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     }
   }
 
+  void _openFavorites() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const FavoritesScreen(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final list = _filteredCategories;
 
     return Scaffold(
       appBar: AppBar(
-        centerTitle: true,
-        title: const Text('Categories'),
-
-        // 🎲 RANDOM BUTTON (икона + текст)
-        leadingWidth: 150,
-        leading: TextButton.icon(
-          onPressed: _openRandomMeal,
-          icon: const Icon(Icons.casino, color: Colors.white),
-          label: const Text(
-            "Random Recipe",
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+        backgroundColor: Colors.deepOrange,
+        automaticallyImplyLeading: false,
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // LEFT fixed-width container (Random)
+            SizedBox(
+              width: 120,
+              child: TextButton.icon(
+                onPressed: _openRandomMeal,
+                icon: const Icon(Icons.casino, color: Colors.white, size: 18),
+                label: const Text(
+                  "Random",
+                  style: TextStyle(color: Colors.white, fontSize: 13),
+                ),
+              ),
             ),
-          ),
+
+            // CENTER title
+            const Text(
+              "Categories",
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            // RIGHT fixed-width container (Favorites + heart icon)
+            SizedBox(
+              width: 120,
+              child: TextButton.icon(
+                onPressed: _openFavorites,
+                icon: const Icon(Icons.favorite, color: Colors.white, size: 20),
+                label: const Text(
+                  "Favorites",
+                  style: TextStyle(color: Colors.white, fontSize: 13),
+                ),
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  alignment: Alignment.centerRight,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
+
 
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -122,7 +162,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               ),
             ),
           ),
-
           Expanded(
             child: ListView.builder(
               itemCount: list.length,
